@@ -1,0 +1,77 @@
+Employee Management API Project Setup Guide
+===========================================
+
+1. Create a new project directory:
+   mkdir assignment1
+   cd  assignment1
+
+
+2. Create and activate a virtual environment:
+   python -m venv env
+   env\Scripts\activate
+
+3. Install required packages:
+   pip install django djangorestframework pytest pytest-django
+
+4. Start a new Django project:
+   django-admin startproject emp_project .
+
+5. Create a new Django app:
+   python manage.py startapp employees
+
+6. Register the app and DRF in emp_project/settings.py:
+   Add 'rest_framework' and 'employees' to INSTALLED_APPS
+
+7. Define the Employee model in employees/models.py:
+   class Employee(models.Model):
+       name = models.CharField(max_length=100)
+       role = models.CharField(max_length=100)
+       salary = models.DecimalField(max_digits=10, decimal_places=2)
+
+8. Create the serializer in employees/serializers.py:
+   from rest_framework import serializers
+   from .models import Employee
+   class EmployeeSerializer(serializers.ModelSerializer):
+       class Meta:
+           model = Employee
+           fields = '__all__'
+
+9. Create the viewset in employees/views.py:
+   from rest_framework import viewsets
+   from .models import Employee
+   from .serializers import EmployeeSerializer
+   class EmployeeViewSet(viewsets.ModelViewSet):
+       queryset = Employee.objects.all()
+       serializer_class = EmployeeSerializer
+
+10. Define app URLs in employees/urls.py:
+    from rest_framework.routers import DefaultRouter
+    from .views import EmployeeViewSet
+    router = DefaultRouter()
+    router.register(r'employees', EmployeeViewSet)
+    urlpatterns = router.urls
+
+11. Include app URLs in config/urls.py:
+    path('', include('employees.urls')),
+
+12. Apply migrations:
+    python manage.py makemigrations
+    python manage.py migrate
+
+13. Run the development server:
+    python manage.py runserver
+
+14. Create unit tests in employees/tests.py using Django TestCase
+
+15. Run Django unit tests:
+    python manage.py test
+
+16. Create pytest tests in employees/test_api.py
+
+17. Create pytest.ini in the root directory:
+    [pytest]
+    DJANGO_SETTINGS_MODULE = =emp_project.settings
+    python_files = test_*.py
+
+18. Run pytest tests:
+    pytest
